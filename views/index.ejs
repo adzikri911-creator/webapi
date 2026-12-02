@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexHost API — Discord & WhatsApp Bot API Provider</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+      background-image: linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-white selection:text-zinc-950">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-30 border-b border-zinc-800/90 bg-zinc-950/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+      <a href="/" class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-700 bg-zinc-900 font-mono text-sm font-bold text-white">
+          AX
+        </div>
+        <div>
+          <span class="block text-sm font-bold tracking-tight text-white">ApexHost API</span>
+          <span class="block font-mono text-[11px] text-zinc-400">apexhost.web.id</span>
+        </div>
+      </a>
+
+      <nav class="hidden items-center gap-6 text-sm text-zinc-400 md:flex">
+        <a href="#endpoints" class="transition hover:text-white">Endpoints</a>
+        <a href="#bot-examples" class="transition hover:text-white">Discord & WA Bot</a>
+        <a href="#dashboard" class="transition hover:text-white">API Keys</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <% if (user) { %>
+          <div class="flex items-center gap-2.5 rounded-lg border border-zinc-800 bg-zinc-900/90 px-3 py-1.5 text-xs">
+            <% if (user.discord_avatar) { %>
+              <img src="<%= user.discord_avatar %>" alt="avatar" class="h-5 w-5 rounded-full object-cover" />
+            <% } %>
+            <span class="font-medium text-zinc-200"><%= user.discord_username || user.username %></span>
+          </div>
+          <form action="/auth/logout" method="POST">
+            <button type="submit" class="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-zinc-700 hover:text-white">
+              Logout
+            </button>
+          </form>
+        <% } else { %>
+          <a href="#auth-section" class="rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-zinc-200">
+            Masuk / Daftar
+          </a>
+        <% } %>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl space-y-12 px-4 py-10 sm:px-6">
+
+    <!-- Alerts -->
+    <% if (error) { %>
+      <div class="rounded-xl border border-red-500/40 bg-red-950/40 px-4 py-3 text-sm text-red-200">
+        <%= error %>
+      </div>
+    <% } %>
+    <% if (success) { %>
+      <div class="rounded-xl border border-emerald-500/40 bg-emerald-950/40 px-4 py-3 text-sm text-emerald-200">
+        <%= success %>
+      </div>
+    <% } %>
+
+    <!-- Hero Section (Ref: clean dark hosting landing) -->
+    <section class="grid grid-cols-1 gap-8 border-b border-zinc-800/80 pb-12 lg:grid-cols-12 lg:items-end">
+      <div class="space-y-5 lg:col-span-8">
+        <div class="inline-flex items-center gap-2 rounded-md border border-zinc-800 bg-zinc-900/90 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-zinc-300">
+          <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          API Gateway • Discord & WhatsApp Bot Ready
+        </div>
+
+        <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl leading-[1.1]">
+          API key cepat untuk bot Discord & WhatsApp, <span class="text-zinc-400">siap pakai untuk SFL bypass.</span>
+        </h1>
+
+        <p class="max-w-2xl text-base leading-relaxed text-zinc-400">
+          Kelola API key berbasis SQLite, login dengan username & password atau Discord OAuth2, dan integrasikan langsung ke bot Discord maupun bot WhatsApp Anda di <span class="font-mono text-zinc-200"><%= baseUrl %></span>.
+        </p>
+
+        <div class="flex flex-wrap gap-3 pt-1">
+          <a href="#dashboard" class="rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200">
+            Kelola API Key
+          </a>
+          <a href="#bot-examples" class="rounded-lg border border-zinc-800 bg-zinc-900/90 px-5 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-zinc-700 hover:bg-zinc-900">
+            Lihat Contoh Bot
+          </a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 divide-x divide-zinc-800 rounded-xl border border-zinc-800 bg-zinc-900/60 lg:col-span-4">
+        <div class="p-5">
+          <div class="font-mono text-2xl font-bold text-white">SQLite</div>
+          <div class="mt-1 text-xs text-zinc-400">Persistent Key & Usage</div>
+        </div>
+        <div class="p-5">
+          <div class="font-mono text-2xl font-bold text-white">SFL v1</div>
+          <div class="mt-1 text-xs text-zinc-400">Auto-Resolve Endpoint</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Auth or Key Dashboard -->
+    <section id="dashboard" class="space-y-6">
+      <% if (!user) { %>
+        <div id="auth-section" class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <!-- Login / Register Form -->
+          <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-4">
+              <div>
+                <h2 class="text-lg font-bold text-white">Akun Username & Password</h2>
+                <p class="text-xs text-zinc-400">Masuk atau buat akun baru tersimpan di SQLite</p>
+              </div>
+              <div class="flex rounded-lg border border-zinc-800 bg-zinc-950 p-1 text-xs">
+                <button type="button" id="tab-login" onclick="setAuthMode('login')" class="rounded-md bg-white px-3 py-1 font-semibold text-zinc-950">Login</button>
+                <button type="button" id="tab-register" onclick="setAuthMode('register')" class="rounded-md px-3 py-1 font-medium text-zinc-400 hover:text-white">Daftar</button>
+              </div>
+            </div>
+
+            <form id="auth-form" action="/auth/login" method="POST" class="space-y-4">
+              <div>
+                <label class="mb-1.5 block text-xs font-medium text-zinc-300">Username</label>
+                <input type="text" name="username" required placeholder="contoh: ramzyy03"
+                  class="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:border-zinc-500 focus:outline-none" />
+              </div>
+
+              <div>
+                <label class="mb-1.5 block text-xs font-medium text-zinc-300">Password</label>
+                <input type="password" name="password" required minlength="6" placeholder="Minimal 6 karakter"
+                  class="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:border-zinc-500 focus:outline-none" />
+              </div>
+
+              <button id="auth-submit-btn" type="submit" class="w-full rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200">
+                Masuk ke Dashboard
+              </button>
+            </form>
+          </div>
+
+          <!-- Login with Discord Card -->
+          <div class="flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-6">
+            <div class="space-y-3">
+              <span class="inline-block rounded border border-zinc-800 bg-zinc-950 px-2.5 py-1 font-mono text-[11px] text-zinc-400">
+                OAUTH2 INTEGRATION
+              </span>
+              <h2 class="text-lg font-bold text-white">Login dengan Discord</h2>
+              <p class="text-sm leading-relaxed text-zinc-400">
+                Lebih praktis untuk pengguna bot Discord. Akun dan API key awal otomatis dibuat dan disimpan ke database SQLite.
+              </p>
+            </div>
+
+            <div class="space-y-3 border-t border-zinc-800 pt-5">
+              <% if (discordEnabled) { %>
+                <a href="/auth/discord" class="flex w-full items-center justify-center gap-2.5 rounded-lg border border-zinc-700 bg-zinc-800/90 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-zinc-700">
+                  <svg class="h-4 w-4 fill-current" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/></svg>
+                  Login with Discord
+                </a>
+              <% } else { %>
+                <div class="rounded-lg border border-amber-500/30 bg-amber-950/30 px-3.5 py-2.5 text-xs text-amber-200">
+                  Isi <code class="text-white">DISCORD_CLIENT_ID</code> dan <code class="text-white">DISCORD_CLIENT_SECRET</code> di file <code class="text-white">.env</code> untuk mengaktifkan Login with Discord.
+                </div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      <% } else { %>
+        <!-- Logged-in Dashboard -->
+        <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-6">
+          <div class="flex flex-col justify-between gap-4 border-b border-zinc-800 pb-5 sm:flex-row sm:items-center">
+            <div>
+              <h2 class="text-xl font-bold text-white">Manajemen API Key</h2>
+              <p class="text-xs text-zinc-400">
+                Akun: <span class="font-mono text-zinc-200"><%= user.username %></span>
+                <% if (user.discord_username) { %> • Discord: <span class="font-mono text-zinc-200"><%= user.discord_username %></span><% } %>
+              </p>
+            </div>
+
+            <% if (discordEnabled && !user.discord_id) { %>
+              <a href="/auth/discord" class="rounded-lg border border-zinc-700 bg-zinc-800 px-3.5 py-2 text-xs font-medium text-white hover:bg-zinc-700">
+                Hubungkan Akun Discord
+              </a>
+            <% } %>
+          </div>
+
+          <!-- Create Key Form -->
+          <form id="create-key-form" class="grid grid-cols-1 gap-3 sm:grid-cols-12">
+            <input type="text" id="key-label" placeholder="Label key (misal: Bot Discord / Bot WA)" required
+              class="rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2 text-sm text-white placeholder-zinc-600 focus:border-zinc-500 focus:outline-none sm:col-span-6" />
+            <input type="number" id="key-limit" value="500" min="10" max="5000"
+              class="rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2 font-mono text-sm text-white focus:border-zinc-500 focus:outline-none sm:col-span-3" />
+            <button type="submit" class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-zinc-200 sm:col-span-3">
+              + Buat API Key
+            </button>
+          </form>
+
+          <!-- Keys Table -->
+          <div class="overflow-x-auto rounded-lg border border-zinc-800">
+            <table class="w-full text-left text-sm">
+              <thead class="border-b border-zinc-800 bg-zinc-950/90 font-mono text-xs text-zinc-400">
+                <tr>
+                  <th class="px-4 py-3">Label</th>
+                  <th class="px-4 py-3">API Key</th>
+                  <th class="px-4 py-3">Pemakaian Hari Ini</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="keys-tbody" class="divide-y divide-zinc-800/80 bg-zinc-950/40">
+                <% if (keys.length === 0) { %>
+                  <tr>
+                    <td colspan="5" class="px-4 py-6 text-center text-xs text-zinc-500">Belum ada API key.</td>
+                  </tr>
+                <% } %>
+                <% keys.forEach(k => { %>
+                  <tr data-key-id="<%= k.id %>">
+                    <td class="px-4 py-3 font-medium text-white"><%= k.label %></td>
+                    <td class="px-4 py-3 font-mono text-xs text-zinc-200">
+                      <span class="select-all"><%= k.api_key %></span>
+                    </td>
+                    <td class="px-4 py-3 font-mono text-xs text-zinc-300">
+                      <%= k.used_today %> / <%= k.daily_limit %>
+                    </td>
+                    <td class="px-4 py-3">
+                      <% if (k.is_active) { %>
+                        <span class="rounded border border-emerald-500/30 bg-emerald-950/50 px-2 py-0.5 font-mono text-[11px] text-emerald-300">AKTIF</span>
+                      <% } else { %>
+                        <span class="rounded border border-zinc-700 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-zinc-400">NONAKTIF</span>
+                      <% } %>
+                    </td>
+                    <td class="px-4 py-3 text-right font-mono text-xs space-x-2">
+                      <button type="button" onclick="copyText('<%= k.api_key %>')" class="rounded border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-zinc-200 hover:bg-zinc-800">Copy</button>
+                      <button type="button" onclick="toggleKey(<%= k.id %>)" class="rounded border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-zinc-200 hover:bg-zinc-800">Toggle</button>
+                      <button type="button" onclick="deleteKey(<%= k.id %>)" class="rounded border border-red-800/60 bg-red-950/40 px-2.5 py-1 text-red-300 hover:bg-red-900/50">Hapus</button>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Recent Logs -->
+          <div class="space-y-2">
+            <h3 class="text-sm font-semibold text-white">Riwayat Request Terakhir</h3>
+            <div class="overflow-x-auto rounded-lg border border-zinc-800">
+              <table class="w-full text-left font-mono text-xs">
+                <thead class="border-b border-zinc-800 bg-zinc-950/90 text-zinc-400">
+                  <tr>
+                    <th class="px-4 py-2.5">Endpoint</th>
+                    <th class="px-4 py-2.5">Target URL</th>
+                    <th class="px-4 py-2.5">Status</th>
+                    <th class="px-4 py-2.5">Waktu</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-zinc-800/80 bg-zinc-950/40">
+                  <% if (recentLogs.length === 0) { %>
+                    <tr><td colspan="4" class="px-4 py-4 text-center text-zinc-500">Belum ada request tercatat.</td></tr>
+                  <% } %>
+                  <% recentLogs.forEach(log => { %>
+                    <tr>
+                      <td class="px-4 py-2.5 text-zinc-200"><%= log.endpoint %></td>
+                      <td class="max-w-xs truncate px-4 py-2.5 text-zinc-400"><%= log.target_url || '-' %></td>
+                      <td class="px-4 py-2.5 <%= log.status_code === 200 ? 'text-emerald-400' : 'text-red-400' %>"><%= log.status_code %> (<%= log.elapsed_sec %>s)</td>
+                      <td class="px-4 py-2.5 text-zinc-500"><%= log.created_at %></td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      <% } %>
+    </section>
+
+    <!-- Endpoint & Live Tester -->
+    <section id="endpoints" class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-5">
+      <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">Endpoint Bypass SFL</h2>
+          <p class="text-xs text-zinc-400">Gunakan API key dari dashboard untuk menguji bypass URL SFL secara langsung.</p>
+        </div>
+        <span class="rounded border border-zinc-800 bg-zinc-950 px-3 py-1 font-mono text-xs text-emerald-400">GET /api/bypass/sfl</span>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-12">
+        <input type="text" id="test-apikey"
+          value="<%= (keys && keys[0]) ? keys[0].api_key : '' %>"
+          placeholder="APEX-XXXXXXXXXXXXXXXX"
+          class="rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 font-mono text-xs text-white placeholder-zinc-600 focus:border-zinc-500 focus:outline-none sm:col-span-4" />
+        <input type="text" id="test-url"
+          placeholder="https://sfl.gl/contoh-link"
+          class="rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 font-mono text-xs text-white placeholder-zinc-600 focus:border-zinc-500 focus:outline-none sm:col-span-6" />
+        <button type="button" onclick="runBypassTest()" class="rounded-lg bg-white px-4 py-2.5 text-xs font-semibold text-zinc-950 transition hover:bg-zinc-200 sm:col-span-2">
+          Test Bypass
+        </button>
+      </div>
+
+      <pre id="test-output" class="max-h-80 overflow-auto rounded-lg border border-zinc-800 bg-zinc-950 p-4 text-xs text-zinc-300">{
+  "status": "Menunggu pengujian..."
+}</pre>
+    </section>
+
+    <!-- Discord & WhatsApp Bot Examples -->
+    <section id="bot-examples" class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <!-- Discord Bot Example -->
+      <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-white">Contoh Bot Discord (Node.js)</h3>
+          <span class="rounded border border-zinc-800 bg-zinc-950 px-2 py-0.5 font-mono text-[11px] text-zinc-400">fetch()</span>
+        </div>
+        <pre class="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-4 text-xs leading-relaxed text-zinc-300"><code>const API_KEY = 'APEX-YOUR_API_KEY';
+const BASE_URL = '<%= baseUrl %>';
+
+async function handleBypassCommand(message, targetUrl) {
+  const endpoint = `${BASE_URL}/api/bypass/sfl?apikey=${encodeURIComponent(API_KEY)}&url=${encodeURIComponent(targetUrl)}`;
+  const res = await fetch(endpoint);
+  const data = await res.json();
+
+  if (!data.ok) {
+    return message.reply(`Gagal bypass: ${data.error}`);
+  }
+  return message.reply(`Hasil Bypass (${data.elapsed_sec}s):\n${data.destination}`);
+}</code></pre>
+      </div>
+
+      <!-- WhatsApp Bot Example -->
+      <div class="rounded-xl border border-zinc-800 bg-zinc-900/60 p-6 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-white">Contoh Bot WhatsApp (Node.js)</h3>
+          <span class="rounded border border-zinc-800 bg-zinc-950 px-2 py-0.5 font-mono text-[11px] text-zinc-400">x-api-key</span>
+        </div>
+        <pre class="overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-4 text-xs leading-relaxed text-zinc-300"><code>const API_KEY = 'APEX-YOUR_API_KEY';
+const BASE_URL = '<%= baseUrl %>';
+
+async function bypassForWhatsApp(sock, remoteJid, targetUrl) {
+  const url = `${BASE_URL}/api/bypass/sfl?url=${encodeURIComponent(targetUrl)}`;
+  const res = await fetch(url, { headers: { 'x-api-key': API_KEY } });
+  const data = await res.json();
+
+  const text = data.ok
+    ? `Bypass SFL Berhasil (${data.elapsed_sec}s)\nLink: ${data.destination}`
+    : `Gagal bypass: ${data.error}`;
+
+  await sock.sendMessage(remoteJid, { text });
+}</code></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-zinc-800/80 py-6 text-center font-mono text-xs text-zinc-500">
+    ApexHost API • Built for Discord & WhatsApp Bots • <%= baseUrl %>
+  </footer>
+
+  <script>
+    function setAuthMode(mode) {
+      const form = document.getElementById('auth-form');
+      const btn = document.getElementById('auth-submit-btn');
+      const tabLogin = document.getElementById('tab-login');
+      const tabRegister = document.getElementById('tab-register');
+
+      if (mode === 'register') {
+        form.action = '/auth/register';
+        btn.textContent = 'Daftar Akun Baru';
+        tabRegister.className = 'rounded-md bg-white px-3 py-1 font-semibold text-zinc-950';
+        tabLogin.className = 'rounded-md px-3 py-1 font-medium text-zinc-400 hover:text-white';
+      } else {
+        form.action = '/auth/login';
+        btn.textContent = 'Masuk ke Dashboard';
+        tabLogin.className = 'rounded-md bg-white px-3 py-1 font-semibold text-zinc-950';
+        tabRegister.className = 'rounded-md px-3 py-1 font-medium text-zinc-400 hover:text-white';
+      }
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text).then(() => alert('API Key disalin'));
+    }
+
+    const createForm = document.getElementById('create-key-form');
+    if (createForm) {
+      createForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const label = document.getElementById('key-label').value.trim();
+        const daily_limit = document.getElementById('key-limit').value;
+
+        const res = await fetch('/api/keys/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ label, daily_limit })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          location.reload();
+        } else {
+          alert(data.error || 'Gagal membuat key');
+        }
+      });
+    }
+
+    async function toggleKey(id) {
+      const res = await fetch('/api/keys/toggle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      const data = await res.json();
+      if (data.ok) location.reload();
+      else alert(data.error || 'Gagal mengubah status');
+    }
+
+    async function deleteKey(id) {
+      if (!confirm('Hapus API key ini?')) return;
+      const res = await fetch(`/api/keys/${id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (data.ok) location.reload();
+      else alert(data.error || 'Gagal menghapus key');
+    }
+
+    async function runBypassTest() {
+      const apikey = document.getElementById('test-apikey').value.trim();
+      const targetUrl = document.getElementById('test-url').value.trim();
+      const output = document.getElementById('test-output');
+
+      output.textContent = 'Memproses bypass SFL...';
+      try {
+        const res = await fetch(`/api/bypass/sfl?apikey=${encodeURIComponent(apikey)}&url=${encodeURIComponent(targetUrl)}`);
+        const data = await res.json();
+        output.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        output.textContent = JSON.stringify({ ok: false, error: err.message }, null, 2);
+      }
+    }
+  </script>
+</body>
+</html>
